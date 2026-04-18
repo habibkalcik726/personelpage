@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habib Kalçık — Backend Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #18181f;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0eff4;
+    --text2: #9896a6;
+    --text3: #5c5a6e;
+    --accent: #7c6af7;
+    --accent2: #a897ff;
+    --accent-glow: rgba(124,106,247,0.15);
+    --green: #3ecf8e;
+    --amber: #f0a030;
+    --red: #e05050;
+    --tag-bg: rgba(124,106,247,0.12);
+    --tag-text: #a897ff;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* GLOW BG */
+  .glow-bg {
+    position: fixed;
+    top: -20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 700px;
+    height: 500px;
+    background: radial-gradient(ellipse at center, rgba(124,106,247,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 3rem;
+    background: rgba(10,10,15,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--text2);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--text); }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 1; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.2s;
+  }
+
+  .hero-name {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    margin-bottom: 0.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.35s;
+  }
+
+  .hero-name .line2 {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+  }
+
+  .hero-title {
+    font-family: 'DM Mono', monospace;
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    color: var(--text2);
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.5s;
+  }
+
+  .hero-title .highlight {
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  .hero-desc {
+    max-width: 540px;
+    color: var(--text2);
+    font-size: 1.05rem;
+    line-height: 1.8;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.65s;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.8s;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent2);
+    transform: translateY(-1px);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text2);
+    border: 0.5px solid var(--border2);
+  }
+
+  .btn-ghost:hover {
+    color: var(--text);
+    border-color: var(--accent);
+    background: var(--accent-glow);
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text3);
+    font-size: 0.75rem;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 1.1s;
+  }
+
+  .scroll-line {
+    width: 40px;
+    height: 0.5px;
+    background: var(--text3);
+  }
+
+  /* SECTION COMMON */
+  .section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 6rem 3rem;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 3rem;
+  }
+
+  .section-title span { color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,0.25); }
+
+  /* DIVIDER */
+  .divider {
+    width: 100%;
+    height: 0.5px;
+    background: linear-gradient(90deg, transparent, var(--border2), transparent);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ABOUT */
+  #about .section-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: start;
+  }
+
+  .about-text p {
+    color: var(--text2);
+    font-size: 1.05rem;
+    line-height: 1.9;
+    margin-bottom: 1.5rem;
+  }
+
+  .about-text p strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    align-self: start;
+    margin-top: 0.5rem;
+  }
+
+  .stat-item {
+    background: var(--bg2);
+    padding: 1.5rem;
+    transition: background 0.2s;
+  }
+
+  .stat-item:hover { background: var(--bg3); }
+
+  .stat-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--accent2);
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* SKILLS */
+  #skills { background: var(--bg2); }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1px;
+    border: 0.5px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .skill-category {
+    background: var(--bg);
+    padding: 2rem;
+    transition: background 0.2s;
+  }
+
+  .skill-category:hover { background: var(--bg3); }
+
+  .skill-cat-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .skill-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-accent { background: var(--accent); }
+  .dot-green { background: var(--green); }
+  .dot-amber { background: var(--amber); }
+  .dot-red { background: var(--red); }
+
+  .skill-cat-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .skill-tag {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-family: 'DM Mono', monospace;
+    font-weight: 400;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    border: 0.5px solid rgba(124,106,247,0.2);
+    transition: all 0.2s;
+  }
+
+  .skill-tag:hover {
+    background: rgba(124,106,247,0.25);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .skill-tag.green {
+    background: rgba(62,207,142,0.1);
+    color: #3ecf8e;
+    border-color: rgba(62,207,142,0.2);
+  }
+
+  .skill-tag.green:hover { background: rgba(62,207,142,0.2); border-color: var(--green); }
+
+  .skill-tag.amber {
+    background: rgba(240,160,48,0.1);
+    color: #f0a030;
+    border-color: rgba(240,160,48,0.2);
+  }
+
+  .skill-tag.amber:hover { background: rgba(240,160,48,0.2); border-color: var(--amber); }
+
+  .skill-tag.red {
+    background: rgba(224,80,80,0.1);
+    color: #e05050;
+    border-color: rgba(224,80,80,0.2);
+  }
+
+  /* EXPERIENCE */
+  .timeline { position: relative; padding-left: 2rem; }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 0.5px;
+    background: linear-gradient(180deg, var(--accent), var(--border), transparent);
+  }
+
+  .timeline-item {
+    position: relative;
+    padding-bottom: 3rem;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .timeline-item.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2rem;
+    top: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    transform: translateX(-3.5px);
+  }
+
+  .timeline-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .timeline-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+
+  .timeline-company {
+    font-size: 0.85rem;
+    color: var(--text3);
+    font-weight: 400;
+  }
+
+  .timeline-role {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+
+  .timeline-items {
+    list-style: none;
+    padding: 0;
+  }
+
+  .timeline-items li {
+    color: var(--text2);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    padding: 0.4rem 0;
+    padding-left: 1.25rem;
+    position: relative;
+  }
+
+  .timeline-items li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 0.8rem;
+  }
+
+  .timeline-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+
+  .tech-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    background: var(--bg3);
+    color: var(--text3);
+    border: 0.5px solid var(--border);
+    letter-spacing: 0.05em;
+  }
+
+  /* PROJECTS */
+  #projects { background: var(--bg2); }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1px;
+    border: 0.5px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .project-card {
+    background: var(--bg);
+    padding: 2rem;
+    transition: background 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .project-card:hover { background: var(--bg3); }
+
+  .project-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .icon-purple { background: var(--tag-bg); }
+  .icon-green { background: rgba(62,207,142,0.1); }
+  .icon-amber { background: rgba(240,160,48,0.1); }
+
+  .project-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .project-desc {
+    font-size: 0.9rem;
+    color: var(--text2);
+    line-height: 1.7;
+    flex: 1;
+  }
+
+  .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: auto;
+  }
+
+  /* EDUCATION */
+  .edu-card {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    display: flex;
+    align-items: start;
+    gap: 2rem;
+  }
+
+  .edu-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    background: var(--tag-bg);
+    border: 0.5px solid rgba(124,106,247,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .edu-degree {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.25rem;
+  }
+
+  .edu-school {
+    color: var(--text2);
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .edu-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+  }
+
+  /* CONTACT */
+  #contact { background: var(--bg2); }
+
+  .contact-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .contact-lead {
+    font-size: 1.1rem;
+    color: var(--text2);
+    line-height: 1.9;
+    margin-bottom: 2.5rem;
+  }
+
+  .contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text2);
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.02em;
+  }
+
+  .contact-link:hover {
+    border-color: var(--accent);
+    color: var(--text);
+    background: var(--accent-glow);
+    transform: translateX(4px);
+  }
+
+  .contact-link-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--tag-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .contact-lang {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+  }
+
+  .lang-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text3);
+    margin-bottom: 1.5rem;
+  }
+
+  .lang-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .lang-item:last-child { border-bottom: none; }
+
+  .lang-name {
+    font-weight: 500;
+    font-size: 0.95rem;
+  }
+
+  .lang-level {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 0.5px solid var(--border);
+    padding: 2rem 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1;
+    position: relative;
+  }
+
+  .footer-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text3);
+    letter-spacing: 0.05em;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    #hero { padding: 0 1.5rem; }
+    .section-inner { padding: 4rem 1.5rem; }
+    #about .section-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .contact-wrapper { grid-template-columns: 1fr; gap: 2rem; }
+    footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+    .hero-scroll { left: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow-bg"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">HK<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">Hakkımda</a></li>
+    <li><a href="#skills">Yetenekler</a></li>
+    <li><a href="#experience">Deneyim</a></li>
+    <li><a href="#projects">Projeler</a></li>
+    <li><a href="#contact">İletişim</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="section-inner" style="padding-top:0; padding-bottom:0; padding-left:0; padding-right:0;">
+    <p class="hero-eyebrow">&#x2022; İstanbul, Türkiye — Yazılım Geliştirici</p>
+    <h1 class="hero-name">
+      Habib<br>
+      <span class="line2">Kalçık</span>
+    </h1>
+    <p class="hero-title">Backend Developer &amp; <span class="highlight">Full Stack Engineer</span></p>
+    <p class="hero-desc">
+      .NET Core, mikroservisler ve modern veri teknolojileriyle 8+ yıldır
+      yüksek performanslı, ölçeklenebilir backend sistemleri geliştiriyorum.
+    </p>
+    <div class="hero-actions">
+      <a href="#experience" class="btn btn-primary">Deneyime Bak →</a>
+      <a href="#contact" class="btn btn-ghost">İletişime Geç</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    Aşağı kaydır
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div>
+      <p class="section-label">// hakkımda</p>
+      <h2 class="section-title">Kod yazarım,<br><span>sistemler inşa ederim.</span></h2>
+      <div class="about-text">
+        <p>
+          <strong>Habib Kalçık</strong> — Anadolu Üniversitesi Bilgisayar Mühendisliği mezunu, İstanbul'da görev yapan
+          full stack geliştirici. Temel odağım güçlü, bakımı kolay ve verimli backend sistemleri tasarlamak.
+        </p>
+        <p>
+          FinboSoft, Defacto Teknoloji ve Netaş-BDH gibi şirketlerde edindiğim deneyimle
+          <strong>.NET Core</strong>, mikroservis mimarileri, Redis önbellekleme ve
+          Elasticsearch ile büyük ölçekli uygulamalar geliştirdim.
+        </p>
+        <p>
+          Frontend tarafında <strong>Vue.js</strong> ve Angular ile çalışma deneyimim bulunuyor.
+          Temiz kod, sade mimari ve takım çalışması önceliklerim arasında.
+        </p>
+      </div>
+    </div>
+    <div>
+      <div class="about-stats">
+        <div class="stat-item">
+          <div class="stat-number">8+</div>
+          <div class="stat-label">Yıl Deneyim</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">5</div>
+          <div class="stat-label">Şirket</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">10+</div>
+          <div class="stat-label">Teknoloji</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">30+</div>
+          <div class="stat-label">Takım Arkadaşı</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-inner">
+    <p class="section-label">// yetenekler</p>
+    <h2 class="section-title">Teknik <span>Yetkinlikler</span></h2>
+    <div class="skills-grid">
+      <div class="skill-category">
+        <div class="skill-cat-header">
+          <div class="skill-dot dot-accent"></div>
+          <span class="skill-cat-name">Backend</span>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag">.NET Core</span>
+          <span class="skill-tag">Microservices</span>
+          <span class="skill-tag">REST API</span>
+          <span class="skill-tag">RabbitMQ</span>
+          <span class="skill-tag">ASP.NET MVC</span>
+          <span class="skill-tag">Entity Framework</span>
+          <span class="skill-tag">Web Forms</span>
+        </div>
+      </div>
+      <div class="skill-category">
+        <div class="skill-cat-header">
+          <div class="skill-dot dot-green"></div>
+          <span class="skill-cat-name">Veritabanı &amp; Cache</span>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag green">MSSQL</span>
+          <span class="skill-tag green">Oracle</span>
+          <span class="skill-tag green">PostgreSQL</span>
+          <span class="skill-tag green">Redis</span>
+          <span class="skill-tag green">Elasticsearch</span>
+        </div>
+      </div>
+      <div class="skill-category">
+        <div class="skill-cat-header">
+          <div class="skill-dot dot-amber"></div>
+          <span class="skill-cat-name">Frontend</span>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag amber">Vue.js</span>
+          <span class="skill-tag amber">Angular</span>
+          <span class="skill-tag amber">JavaScript</span>
+          <span class="skill-tag amber">jQuery</span>
+        </div>
+      </div>
+      <div class="skill-category">
+        <div class="skill-cat-header">
+          <div class="skill-dot dot-red"></div>
+          <span class="skill-cat-name">Diğer</span>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag red">Python</span>
+          <span class="skill-tag red">Android</span>
+          <span class="skill-tag red">Raspberry Pi</span>
+          <span class="skill-tag red">ADO.NET</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-inner">
+    <p class="section-label">// deneyim</p>
+    <h2 class="section-title">Çalışma <span>Geçmişi</span></h2>
+    <div class="timeline">
+
+      <div class="timeline-item">
+        <div class="timeline-meta">
+          <span class="timeline-date">Haz 2024 – Haz 2025</span>
+          <span class="timeline-company">FinboSoft · İstanbul</span>
+        </div>
+        <div class="timeline-role">Backend Developer</div>
+        <ul class="timeline-items">
+          <li>6 kişilik ekiple fintech odaklı FinboApp uygulamasının backend geliştirmesini yürüttüm.</li>
+          <li>.NET Core MVC ile yüksek performanslı veri yönetim sistemleri kurguladım.</li>
+          <li>Redis önbellekleme ve Elasticsearch entegrasyonunu hayata geçirdim.</li>
+        </ul>
+        <div class="timeline-tech">
+          <span class="tech-badge">.NET Core</span>
+          <span class="tech-badge">Redis</span>
+          <span class="tech-badge">Elasticsearch</span>
+          <span class="tech-badge">MSSQL</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-meta">
+          <span class="timeline-date">Kas 2021 – Şub 2024</span>
+          <span class="timeline-company">Defacto Teknoloji · İstanbul</span>
+        </div>
+        <div class="timeline-role">Full Stack Developer</div>
+        <ul class="timeline-items">
+          <li>30+ geliştirici ile DFStore ve WMSmart uygulamalarında depo süreçlerini yönetim altına aldım.</li>
+          <li>Frontend ve backend geliştirmesinde aktif rol üstlendim.</li>
+        </ul>
+        <div class="timeline-tech">
+          <span class="tech-badge">.NET Core</span>
+          <span class="tech-badge">Vue.js</span>
+          <span class="tech-badge">MSSQL</span>
+          <span class="tech-badge">.NET MVC</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-meta">
+          <span class="timeline-date">Kas 2020 – Kas 2021</span>
+          <span class="timeline-company">Netaş-BDH · İstanbul</span>
+        </div>
+        <div class="timeline-role">Full Stack Developer</div>
+        <ul class="timeline-items">
+          <li>Çin ve ABD'deki küresel GTS hizmetleri için cihaz takip ve müşteri doğrulama web uygulamaları geliştirdim.</li>
+          <li>Samsung, Lenovo, HP ve Zebra gibi markalar için Türkiye garanti servis operasyonlarını destekledim.</li>
+        </ul>
+        <div class="timeline-tech">
+          <span class="tech-badge">ASP.NET Web Forms</span>
+          <span class="tech-badge">jQuery</span>
+          <span class="tech-badge">Entity Framework</span>
+          <span class="tech-badge">MSSQL</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-meta">
+          <span class="timeline-date">Nis 2018 – Eki 2020</span>
+          <span class="timeline-company">Techsin Solutions · İstanbul</span>
+        </div>
+        <div class="timeline-role">Full Stack Developer</div>
+        <ul class="timeline-items">
+          <li>Şirket genelinde iletişim altyapısı için REST API geliştirdim ve Blacklist App'i hayata geçirdim.</li>
+          <li>Ana sağlık sigortası web uygulaması E-Sales'ı geliştirdim.</li>
+          <li>Ekip eğitimi için Angular 9 tabanlı Terrarium uygulamasını oluşturdum.</li>
+        </ul>
+        <div class="timeline-tech">
+          <span class="tech-badge">.NET Core</span>
+          <span class="tech-badge">Angular</span>
+          <span class="tech-badge">jQuery</span>
+          <span class="tech-badge">Oracle</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-meta">
+          <span class="timeline-date">Mar 2017 – Şub 2018</span>
+          <span class="timeline-company">Finnet Teknoloji · İstanbul</span>
+        </div>
+        <div class="timeline-role">Full Stack Developer</div>
+        <ul class="timeline-items">
+          <li>10+ geliştirici ile risk analizi hesaplayan FONRİSK web uygulamasını geliştirdim.</li>
+          <li>KAP projeleri kapsamında resmi haber verisini çeken web siteleri oluşturdum.</li>
+        </ul>
+        <div class="timeline-tech">
+          <span class="tech-badge">ASP.NET Web Forms</span>
+          <span class="tech-badge">JavaScript</span>
+          <span class="tech-badge">ADO.NET</span>
+          <span class="tech-badge">MSSQL</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-inner">
+    <p class="section-label">// projeler</p>
+    <h2 class="section-title">Yan Projeler &amp; <span>Freelance</span></h2>
+    <div class="projects-grid">
+      <div class="project-card">
+        <div class="project-icon icon-purple">&#x1F4BB;</div>
+        <div class="project-title">Full Stack Freelance App</div>
+        <p class="project-desc">Angular ve .NET Core'u öğrenmek &amp; pekiştirmek amacıyla geliştirdiğim freelance proje. Code First yaklaşımıyla PostgreSQL veritabanı entegrasyonu içeriyor.</p>
+        <div class="project-tags">
+          <span class="skill-tag">Angular</span>
+          <span class="skill-tag">.NET Core</span>
+          <span class="skill-tag green">PostgreSQL</span>
+        </div>
+      </div>
+      <div class="project-card">
+        <div class="project-icon icon-amber">&#x1F4F1;</div>
+        <div class="project-title">Konuşmadan Metin Uygulaması</div>
+        <p class="project-desc">Speech-to-text teknolojisini kullanarak sesli mesaj göndermeyi sağlayan Android mobil uygulaması.</p>
+        <div class="project-tags">
+          <span class="skill-tag amber">Android</span>
+          <span class="skill-tag amber">XML</span>
+        </div>
+      </div>
+      <div class="project-card">
+        <div class="project-icon icon-green">&#x1F916;</div>
+        <div class="project-title">Gömülü Sistem — Mesafe Sensörü</div>
+        <p class="project-desc">Raspberry Pi ve HCSR-04 sensörü kullanarak ses hızı hesabıyla mesafe algılayan elektronik cihaz.</p>
+        <div class="project-tags">
+          <span class="skill-tag red">Python</span>
+          <span class="skill-tag red">Raspberry Pi</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-inner">
+    <p class="section-label">// eğitim</p>
+    <h2 class="section-title">Akademik <span>Geçmiş</span></h2>
+    <div class="edu-card">
+      <div class="edu-icon">🎓</div>
+      <div>
+        <div class="edu-degree">Bilgisayar Mühendisliği</div>
+        <div class="edu-school">Anadolu Üniversitesi — Eskişehir, Türkiye</div>
+        <div class="edu-date">Eyl 2011 – Mar 2017 &nbsp;·&nbsp; GPA: 2.6 / 4.0</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-inner">
+    <p class="section-label">// iletişim</p>
+    <h2 class="section-title">Konuşalım <span>mı?</span></h2>
+    <div class="contact-wrapper">
+      <div>
+        <p class="contact-lead">
+          Yeni bir fırsat, proje ya da işbirliği için benimle iletişime geçebilirsiniz.
+          Kısa sürede dönüş yaparım.
+        </p>
+        <div class="contact-links">
+          <a href="mailto:habib.kalcik@gmail.com" class="contact-link">
+            <div class="contact-link-icon">✉</div>
+            habib.kalcik@gmail.com
+          </a>
+          <a href="tel:+905462948416" class="contact-link">
+            <div class="contact-link-icon">☎</div>
+            +90 546 294 8416
+          </a>
+          <a href="https://linkedin.com/in/habibkalcik" target="_blank" class="contact-link">
+            <div class="contact-link-icon">in</div>
+            linkedin.com/in/habibkalcik
+          </a>
+          <a href="https://github.com/habibkalcik726" target="_blank" class="contact-link">
+            <div class="contact-link-icon">&lt;/&gt;</div>
+            github.com/habibkalcik726
+          </a>
+        </div>
+      </div>
+      <div>
+        <div class="contact-lang">
+          <p class="lang-label">// dil yetkinlikleri</p>
+          <div class="lang-item">
+            <span class="lang-name">Türkçe</span>
+            <span class="lang-level">Ana Dil</span>
+          </div>
+          <div class="lang-item">
+            <span class="lang-name">İngilizce</span>
+            <span class="lang-level">Profesyonel Çalışma</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="footer-text">© 2025 Habib Kalçık — Tüm hakları saklıdır.</span>
+  <span class="footer-text">İstanbul, Türkiye</span>
+</footer>
+
+<script>
+  // Scroll animation for timeline items
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.timeline-item').forEach(el => observer.observe(el));
+
+  // Smooth active nav highlight
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(section => {
+      if (window.scrollY >= section.offsetTop - 120) {
+        current = section.getAttribute('id');
+      }
+    });
+    navLinks.forEach(link => {
+      link.style.color = link.getAttribute('href') === '#' + current
+        ? 'var(--text)'
+        : '';
+    });
+  });
+</script>
+
+</body>
+</html>
